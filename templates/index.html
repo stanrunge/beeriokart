@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beerio Kart</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🏎️ Beerio Kart</h1>
+    <div class="topbar-actions">
+      {{if not .Started}}<button class="btn btn-ghost" data-players-edit>Edit players</button>{{end}}
+      <button class="btn btn-danger" data-reset>Reset tournament</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <div class="board-inner">
+      <svg class="connectors" aria-hidden="true"></svg>
+      {{range .Sections}}
+      <section class="bracket">
+        <h2 class="bracket-title">{{.Label}}</h2>
+        <div class="columns">
+          {{range .Columns}}
+          <div class="column">
+            {{if .Label}}<div class="column-label">{{.Label}}</div>{{end}}
+            <div class="column-heats">
+            {{range .Heats}}
+            <article class="heat heat-{{.State}}" id="heat-{{.ID}}">
+              <header class="heat-head">
+                <span class="heat-title">{{.Title}}</span>
+                {{if eq .State "played"}}<span class="badge">✓</span>{{end}}
+              </header>
+              <ol class="slots">
+                {{range .Slots}}
+                <li class="slot{{if .TBD}} slot-tbd{{end}}"{{if .FromHeat}} data-from="{{.FromHeat}}"{{end}}>
+                  {{if .Place}}<span class="place place-{{.Place}}">{{.Place}}</span>{{end}}
+                  <span class="slot-name">{{.Name}}</span>
+                </li>
+                {{end}}
+              </ol>
+              {{if eq .State "ready"}}
+              <button class="btn btn-report"
+                      data-report
+                      data-heat="{{.ID}}"
+                      data-title="{{.Title}}"
+                      data-players="{{.NamesJSON}}">Report scores</button>
+              {{end}}
+            </article>
+            {{end}}
+            </div>
+          </div>
+          {{end}}
+        </div>
+      </section>
+      {{end}}
+    </div>
+  </main>
+
+  {{if .Started}}
+  <aside class="leaderboard" id="leaderboard">
+    <header class="leaderboard-head">
+      <h2>🏆 Leaderboard</h2>
+      <button class="leaderboard-toggle" data-leaderboard-toggle aria-label="Collapse leaderboard">–</button>
+    </header>
+    <ol class="leader-list">
+      {{range .Leaderboard}}
+      <li class="leader-row{{if .Champion}} leader-champion{{end}}">
+        <span class="leader-rank">{{.Rank}}</span>
+        <span class="leader-name">{{if .Champion}}👑 {{end}}{{.Name}}</span>
+        <span class="leader-meta">{{.Played}}🏁</span>
+        <span class="leader-pts">{{.Points}}</span>
+      </li>
+      {{end}}
+    </ol>
+  </aside>
+  {{end}}
+
+  <!-- Report-scores modal (populated by JS) -->
+  <div class="modal-overlay" id="report-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-heading">
+      <h3 id="report-heading">Report scores</h3>
+      <p class="modal-hint">Drag, or use the arrows, to put the players in finishing order (1st at the top).</p>
+      <form method="post" action="/record" id="report-form">
+        <input type="hidden" name="heat" id="report-heat">
+        <ol class="reorder" id="reorder-list"></ol>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+          <button type="submit" class="btn">Submit results</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit-players modal -->
+  <div class="modal-overlay" id="players-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="players-heading">
+      <h3 id="players-heading">Edit players</h3>
+      <p class="modal-hint">Set the 16 player names. Seeds 1–4 are Quarter-Final 1, 5–8 are QF2, and so on. Names lock once the first heat is recorded.</p>
+      <form method="post" action="/players" id="players-form">
+        <ol class="player-edit">
+          {{range $i, $name := .Players}}
+          <li>
+            <span class="seed-num">{{inc $i}}</span>
+            <input type="text" name="name" value="{{$name}}" maxlength="40" autocomplete="off" required>
+          </li>
+          {{end}}
+        </ol>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+          <button type="submit" class="btn">Save players</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset confirm modal -->
+  <div class="modal-overlay" id="reset-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-heading">
+      <h3 id="reset-heading">Reset the whole tournament?</h3>
+      <p class="modal-hint">This clears every recorded result and starts over. It can't be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+        <form method="post" action="/reset">
+          <button type="submit" class="btn btn-danger">Yes, reset</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script src="/static/connectors.js"></script>
+</body>
+</html>

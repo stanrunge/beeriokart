@@ -1,0 +1,12 @@
+# build artifacts / local state — never ship these into the image
+beeriokart
+tournament.json
+players.json
+
+# repo cruft
+.git
+.gitignore
+.vscode
+README.md
+Dockerfile
+docker-compose.yml

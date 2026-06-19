@@ -1,0 +1,17 @@
+# editor
+.vscode/
+.idea/
+.DS_Store
+
+# compiled binary (name matches the module)
+/beeriokart
+*.exe
+
+# go build/test artifacts
+*.test
+*.out
+coverage.*
+
+# runtime state (written to the working dir at runtime)
+tournament.json
+players.json
